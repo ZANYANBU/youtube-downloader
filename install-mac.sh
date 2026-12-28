@@ -24,7 +24,11 @@ EOF
 cat > "$app/Contents/MacOS/run" <<'EOF'
 #!/bin/bash
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-cd "$(dirname "$0")/../Resources" && exec python3 ytdl_app.py
+cd "$(dirname "$0")/../Resources" || exit 1
+# Start the server on its own and finish. If it stayed as the app's own process, macOS would refuse
+# a second click with "not open anymore" (error -600), because Python does not answer reopen events.
+set -m
+nohup python3 ytdl_app.py >/dev/null 2>&1 &
 EOF
 chmod +x "$app/Contents/MacOS/run"
 codesign --force -s - "$app" 2>/dev/null
