@@ -37,3 +37,7 @@ Then open **YouTube Downloader** from the Desktop.
 - If downloads stop working, YouTube has probably changed something. Update yt-dlp with `brew upgrade yt-dlp` or
   `winget upgrade yt-dlp.yt-dlp`.
 - Only download videos you have the right to download, and follow YouTube's terms and your local law.
+
+## Licence
+
+[MIT](LICENSE)
