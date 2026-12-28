@@ -4,6 +4,8 @@
 
 Paste a link, get one MP4 with sound, up to 4K, in your Downloads folder. Runs on Mac and Windows.
 
+**Website:** [zany-downloader.vercel.app](https://zany-downloader.vercel.app)
+
 It opens in its own small window. A short Python file does the work behind it, on your own computer.
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) does the downloading and [ffmpeg](https://ffmpeg.org) joins the
 video and the audio without re-encoding, so no quality is lost.
