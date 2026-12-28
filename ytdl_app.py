@@ -1,7 +1,8 @@
 """YouTube Downloader: paste a link, get one MP4 (up to 4K) with sound, in Downloads.
 
-A page served only to this computer. yt-dlp downloads, ffmpeg joins video and audio.
-It closes itself a few minutes after the page is closed, once no download is running.
+A page served only to this computer, shown in its own window (window.swift on a Mac, Edge on Windows).
+yt-dlp downloads, ffmpeg joins video and audio. The server closes itself a few minutes after the window is
+closed, once no download is running.
 """
 import json
 import os
@@ -74,10 +75,11 @@ def download(link):
 
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><title>YouTube Downloader</title>
+<link rel="icon" href="/icon.ico">
 <meta name="viewport" content="width=device-width">
 <style>
 :root{color-scheme:light dark}
-body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:14vh auto;padding:0 20px}
+body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:44px 28px;box-sizing:border-box}
 h1{font-size:28px;margin:0 0 4px}p{margin:0 0 20px;opacity:.75}
 form{display:flex;gap:10px}
 input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid #8888;border-radius:10px}
@@ -112,9 +114,9 @@ poll();setInterval(poll,1000)
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self, code, body, kind="application/json"):
-        data = body.encode()
+        data = body if isinstance(body, bytes) else body.encode()
         self.send_response(code)
-        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -131,7 +133,10 @@ class Handler(BaseHTTPRequestHandler):
         last_seen = time.time()
         if self.path == "/status":
             return self.reply(200, json.dumps(job))
-        self.reply(200, PAGE, "text/html")
+        if self.path == "/icon.ico":  # Windows shows it on the window and the taskbar
+            icon = Path(__file__).with_name("icon.ico")
+            return self.reply(200, icon.read_bytes(), "image/x-icon") if icon.exists() else self.reply(404, "{}")
+        self.reply(200, PAGE, "text/html; charset=utf-8")
 
     def do_POST(self):
         if not self.local() or self.headers.get("Content-Type") != "application/json":
@@ -162,15 +167,24 @@ def close_when_idle(server):
     server.shutdown()
 
 
+def show():
+    if "--no-browser" in sys.argv:
+        return
+    edge = Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft/Edge/Application/msedge.exe"
+    if WINDOWS and edge.exists():  # a window of its own, without tabs or an address bar
+        subprocess.Popen([str(edge), f"--app={URL}", "--window-size=700,400"])
+    else:
+        webbrowser.open(URL)
+
+
 def main():
     try:
         server = Server(("127.0.0.1", PORT), Handler)
-    except OSError:  # already open: just show its page
-        webbrowser.open(URL)
+    except OSError:  # already running: just show it
+        show()
         return
     threading.Thread(target=close_when_idle, args=(server,), daemon=True).start()
-    if "--no-browser" not in sys.argv:
-        webbrowser.open(URL)
+    show()
     server.serve_forever()
 
 

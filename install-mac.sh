@@ -14,23 +14,16 @@ cat > "$app/Contents/Info.plist" <<'EOF'
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>YouTube Downloader</string>
 <key>CFBundleIdentifier</key><string>local.youtube-downloader</string>
-<key>CFBundleExecutable</key><string>run</string>
+<key>CFBundleExecutable</key><string>YouTube Downloader</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>LSUIElement</key><true/>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 EOF
-cat > "$app/Contents/MacOS/run" <<'EOF'
-#!/bin/bash
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-cd "$(dirname "$0")/../Resources" || exit 1
-# Start the server on its own and finish. If it stayed as the app's own process, macOS would refuse
-# a second click with "not open anymore" (error -600), because Python does not answer reopen events.
-set -m
-nohup python3 ytdl_app.py >/dev/null 2>&1 &
-EOF
-chmod +x "$app/Contents/MacOS/run"
+rm -f "$app/Contents/MacOS/run"
+swiftc -O window.swift -o "$app/Contents/MacOS/YouTube Downloader"
 codesign --force -s - "$app" 2>/dev/null
 touch "$app"  # makes Finder and Spotlight pick up the icon
 echo "Installed: $app"

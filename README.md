@@ -4,7 +4,7 @@
 
 Paste a link, get one MP4 with sound, up to 4K, in your Downloads folder. Runs on Mac and Windows.
 
-It is one small Python file that opens a page on your own computer.
+It opens in its own small window. A short Python file does the work behind it, on your own computer.
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) does the downloading and [ffmpeg](https://ffmpeg.org) joins the
 video and the audio without re-encoding, so no quality is lost.
 
@@ -33,7 +33,8 @@ Then open **YouTube Downloader** from the Desktop.
 ## Good to know
 
 - 4K files use the VP9 format. If your player shows no picture, use [VLC](https://www.videolan.org).
-- The page is only reachable from your own computer. The app closes itself about 5 minutes after you close the page.
+- You can close the window during a download: it finishes in the background.
+- Nothing outside your computer can reach the app.
 - If downloads stop working, YouTube has probably changed something. Update yt-dlp with `brew upgrade yt-dlp` or
   `winget upgrade yt-dlp.yt-dlp`.
 - Only download videos you have the right to download, and follow YouTube's terms and your local law.
